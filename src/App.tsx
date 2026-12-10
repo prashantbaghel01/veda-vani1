@@ -1,4 +1,6 @@
 import React, { useState, useEffect, Component } from 'react';
+
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\\/$/, '');
 import { motion, AnimatePresence, useMotionValue, useTransform, useSpring } from 'framer-motion';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import BhagavadGitaPage from './pages/BhagavadGita';
@@ -1955,7 +1957,7 @@ function AppContent() {
   useEffect(() => {
     const checkHealth = async () => {
       try {
-        const response = await fetch('/api/health');
+        const response = await fetch(`${API_BASE}/api/health');
         const data = await response.json();
         setDbStatus(data.database || 'Unknown');
       } catch (err) {
@@ -1980,7 +1982,7 @@ function AppContent() {
 
       try {
         // Fetch Progress
-        const progressRes = await fetch('/api/progress', {
+        const progressRes = await fetch(`${API_BASE}/api/progress', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const progressData = await progressRes.json();
@@ -1995,7 +1997,7 @@ function AppContent() {
         }
 
         // Fetch Bookmarks
-        const bookmarksRes = await fetch('/api/bookmarks', {
+        const bookmarksRes = await fetch(`${API_BASE}/api/bookmarks', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const bookmarksData = await bookmarksRes.json();
@@ -2054,7 +2056,7 @@ function AppContent() {
     if (isGuest || !token) return;
 
     try {
-      const response = await fetch('/api/bookmarks', {
+      const response = await fetch(`${API_BASE}/api/bookmarks', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -2066,7 +2068,7 @@ function AppContent() {
       if (response.ok) {
         const resData = await response.json();
         // Refresh bookmarks
-        const bookmarksRes = await fetch('/api/bookmarks', {
+        const bookmarksRes = await fetch(`${API_BASE}/api/bookmarks', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const bookmarksData = await bookmarksRes.json();
@@ -2088,7 +2090,7 @@ function AppContent() {
     if (isGuest || !token) return;
 
     try {
-      await fetch(`/api/progress/${bookId}`, {
+      await fetch(`${API_BASE}/api/progress/${bookId}`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -2104,7 +2106,7 @@ function AppContent() {
   useEffect(() => {
     const fetchBooks = async () => {
       try {
-        const response = await fetch('/api/books');
+        const response = await fetch(`${API_BASE}/api/books');
         let booksList = await response.json();
 
         if (!Array.isArray(booksList)) {
@@ -2117,7 +2119,7 @@ function AppContent() {
           for (const book of INITIAL_BOOKS) {
             const existingBook = booksList.find(b => b.title === book.title);
             if (!existingBook) {
-              const res = await fetch('/api/books', {
+              const res = await fetch(`${API_BASE}/api/books', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(book)
@@ -2126,7 +2128,7 @@ function AppContent() {
               booksList.push(savedBook);
             } else if (existingBook.cover !== book.cover) {
               // Update existing book if it has old or broken cover
-              const res = await fetch(`/api/books/${existingBook._id}`, {
+              const res = await fetch(`${API_BASE}/api/books/${existingBook._id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ ...book, _id: existingBook._id })
