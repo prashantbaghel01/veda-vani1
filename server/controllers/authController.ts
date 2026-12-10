@@ -3,8 +3,14 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { auth as adminAuth } from '../firebaseAdmin.js';
 
+const getJwtSecret = () => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('JWT_SECRET is not configured');
+  return secret;
+};
+
 const signToken = (id: string) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || 'fallback-secret', {
+  return jwt.sign({ id }, getJwtSecret(), {
     expiresIn: '30d',
   });
 };
@@ -132,7 +138,7 @@ export const protect = async (req: any, res: Response, next: NextFunction) => {
       return res.status(401).json({ message: 'Not authorized, no token' });
     }
 
-    const decoded: any = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret');
+    const decoded: any = jwt.verify(token, getJwtSecret());
     const user = await User.findById(decoded.id).select('-password');
     
     if (!user) {
